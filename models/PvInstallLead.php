@@ -45,7 +45,11 @@ class PvInstallLead extends Model
         return $this->database->prepare(sql: $this->loadSqlFile('pv-install-lead-list-deleted.sql'), bindings: [])->resultset();
     }
 
-    /** A request whether or not it is deleted (check deleted_at), or null when there is no such request */
+    /**
+     * A request whether or not it is deleted (check deleted_at), or null when there is no such request
+     *
+     * @return array<string, mixed>|null
+     */
     public function find(int $id): ?array
     {
         $row = $this->database->prepare(sql: $this->loadSqlFile('pv-install-lead-find.sql'), bindings: [':id' => $id])->single();
