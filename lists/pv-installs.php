@@ -37,7 +37,9 @@ return [
                 'label' => 'Location',
                 'type' => 'html',
                 'render' => function (array $row, array $context): string {
-                    $address = \htmlspecialchars(\trim(\preg_replace('/\s+/', ' ', (string) ($row['address'] ?? ''))));
+                    $rawAddress = (string) ($row['address'] ?? '');
+                    $collapsedAddress = \preg_replace('/\s+/', ' ', $rawAddress);
+                    $address = \htmlspecialchars(\trim($collapsedAddress ?? $rawAddress));
                     $postcode = \htmlspecialchars((string) ($row['postcode'] ?? ''));
                     $installPostcode = \trim((string) ($row['install_postcode'] ?? ''));
                     $installAt = $installPostcode !== '' ? '<br><small class="text-muted">Install at ' . \htmlspecialchars($installPostcode) . '</small>' : '';

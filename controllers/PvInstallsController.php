@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\PvInstalls\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\PvInstalls\Models\PvInstallLead;
 
@@ -18,7 +19,7 @@ class PvInstallsController extends AdminController
 {
     public function index(): void
     {
-        $leads = new PvInstallLead($this->osmium->dataSource);
+        $leads = new PvInstallLead($this->database());
         $isReady = $leads->isReady();
 
         $this->data['admin']['lists'] = require __DIR__ . '/../lists/pv-installs.php';
@@ -61,7 +62,7 @@ class PvInstallsController extends AdminController
     /** @return array<string, mixed> */
     private function deleteLead(int $id): array
     {
-        $leads = new PvInstallLead($this->osmium->dataSource);
+        $leads = new PvInstallLead($this->database());
         $lead = $leads->find($id);
         $isLive = $lead !== null && $lead['deleted_at'] === null;
         if (!$isLive) throw new \InvalidArgumentException('Request not found');
@@ -75,7 +76,7 @@ class PvInstallsController extends AdminController
     /** @return array<string, mixed> */
     private function restoreLead(int $id): array
     {
-        $leads = new PvInstallLead($this->osmium->dataSource);
+        $leads = new PvInstallLead($this->database());
         $lead = $leads->find($id);
         $isDeleted = $lead !== null && $lead['deleted_at'] !== null;
         if (!$isDeleted) throw new \InvalidArgumentException('Deleted request not found');
@@ -95,7 +96,7 @@ class PvInstallsController extends AdminController
         $notAdmin = !$this->isAdmin();
         if ($notAdmin) throw new \RuntimeException('Permission denied');
 
-        $leads = new PvInstallLead($this->osmium->dataSource);
+        $leads = new PvInstallLead($this->database());
         $lead = $leads->find($id);
         $isDeleted = $lead !== null && $lead['deleted_at'] !== null;
         if (!$isDeleted) throw new \InvalidArgumentException('Deleted request not found');
@@ -113,5 +114,16 @@ class PvInstallsController extends AdminController
             recordType: 'pv-installs',
             recordId: $id,
         );
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
     }
 }
